@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   terraform:
-    name: Terraform Validation and Plan
+    name: Terraform Format and Validation
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +33,3 @@ jobs:
 
       - name: Terraform Validate
         run: terraform validate
-
-      - name: Terraform Plan
-        run: terraform plan -input=false -lock=false
-        continue-on-error: true
