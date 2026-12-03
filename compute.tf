@@ -1,0 +1,1 @@
+# Les ressources EC2 et Auto Scaling sont maintenant dans modules/compute

@@ -1,0 +1,1 @@
+# Les ressources S3 sont maintenant dans modules/storage

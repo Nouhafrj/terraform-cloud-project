@@ -1,0 +1,1 @@
+# Les ressources RDS sont maintenant dans modules/database
