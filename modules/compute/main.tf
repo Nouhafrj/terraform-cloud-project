@@ -4,6 +4,9 @@ resource "aws_launch_template" "app" {
   instance_type = "t2.micro"
 
   vpc_security_group_ids = [var.app_security_group_id]
+  iam_instance_profile {
+    name = var.iam_instance_profile_name
+  }
 
   user_data = base64encode(<<-EOF
     #!/bin/bash
