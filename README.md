@@ -1,90 +1,200 @@
 
-# Terraform Cloud Infrastructure with CI/CD
+# Terraform AWS Cloud Infrastructure with CI/CD
 
-## 1. Présentation
+## 1. Project Overview
 
-Ce projet consiste à automatiser le déploiement d'une infrastructure Cloud AWS avec Terraform et GitHub Actions.
+This project aims to design and automate a highly available AWS cloud infrastructure using Terraform and GitHub Actions.
 
-## 2. Architecture AWS
+The infrastructure follows a modular architecture and supports three environments: Development, Test, and Production.
 
-L'infrastructure comprend :
+## 2. AWS Architecture
 
-- VPC avec deux Availability Zones
-- Deux sous-réseaux publics
-- Deux sous-réseaux privés
-- Internet Gateway
-- NAT Gateway
-- Application Load Balancer
-- EC2 Launch Template
-- Auto Scaling Group
-- RDS MySQL
-- S3 Bucket
-- Security Groups
+The infrastructure includes:
 
-## 3. Technologies utilisées
+- One VPC distributed across two Availability Zones.
+- Two public subnets.
+- Two private application subnets.
+- Internet Gateway.
+- NAT Gateway for private subnet internet access.
+- Application Load Balancer (ALB).
+- EC2 Launch Template.
+- Auto Scaling Group (ASG).
+- Amazon RDS MySQL database.
+- Amazon S3 storage bucket.
+- Security Groups and IAM roles.
 
-- AWS
+## 3. Technologies Used
+
+- Amazon Web Services (AWS)
 - Terraform
-- Git
+- Git and GitHub
 - GitHub Actions
 - Amazon VPC
 - Amazon EC2
+- Elastic Load Balancing
 - Amazon RDS
 - Amazon S3
+- AWS IAM
 
-## 4. Structure du projet
+## 4. Project Structure
 
-- modules/network : réseau AWS
-- modules/security : groupes de sécurité
-- modules/load-balancer : équilibrage de charge
-- modules/compute : instances EC2 et Auto Scaling
-- modules/database : base de données MySQL
-- modules/storage : stockage S3
-- environments : configurations dev, test et prod
-- .github/workflows : pipeline CI/CD
-- docs : documentation technique
+```text
+terraform-cloud-project/
+├── modules/
+│   ├── network/
+│   ├── security/
+│   ├── load-balancer/
+│   ├── compute/
+│   ├── database/
+│   └── storage/
+├── environments/
+│   ├── dev/
+│   ├── test/
+│   └── prod/
+├── docs/
+├── .github/
+│   └── workflows/
+│       └── terraform.yml
+├── main.tf
+├── variables.tf
+├── outputs.tf
+├── versions.tf
+├── backend.tf.example
+├── README.md
+└── .gitignore
+```
 
-## 5. Sécurité
+Each module contains its own Terraform configuration, variables, outputs, provider requirements, and documentation.
 
-- RDS n'est pas accessible publiquement.
-- Le trafic MySQL est autorisé uniquement depuis le groupe de sécurité applicatif.
-- Le bucket S3 bloque l'accès public.
-- Le chiffrement S3 est activé.
-- Les mots de passe ne sont pas stockés dans Git.
+## 5. Security
 
-## 6. CI/CD
+Security measures implemented in this project include:
 
-GitHub Actions effectue automatiquement :
+- RDS is configured as a private database.
+- Database traffic is allowed only from the application security group.
+- Application traffic is accepted only from the ALB security group.
+- S3 public access is blocked.
+- S3 server-side encryption is enabled.
+- S3 bucket versioning is enabled.
+- Database passwords are managed through sensitive Terraform variables.
+- EC2 uses an IAM instance profile with no unnecessary permissions.
+- Common AWS resource tags are configured through provider default tags.
 
-1. Terraform Format
-2. Terraform Init
-3. Terraform Validate
+## 6. CI/CD Pipeline
 
-## 7. Backend Terraform
+GitHub Actions is used to automate Terraform validation.
 
-Un backend S3 distant est prévu avec chiffrement et verrouillage d'état.
+The current pipeline includes:
 
-Il nécessite la création préalable du bucket backend.
+1. Repository checkout.
+2. Terraform installation.
+3. Terraform formatting check.
+4. Terraform initialization without a remote backend.
+5. Terraform configuration validation.
+6. Terraform plan step.
 
-## 8. Environnements
+**Note:** The current workflow does not yet provide a verified AWS deployment. The plan step may fail because AWS credentials are not configured in GitHub Actions, and its errors are currently allowed to continue.
 
-Le projet prévoit trois environnements :
+## 7. Terraform Backend
 
-- Development
-- Test
-- Production
+A remote S3 backend is planned for centralized Terraform state management.
 
-## 9. Validation
+The intended configuration includes:
 
-Commandes utilisées :
+- S3 state storage.
+- Server-side encryption.
+- Bucket versioning.
+- State locking using `use_lockfile`.
+- Separate state files for each environment.
+
+The backend bucket must be created and configured before enabling the remote backend.
+
+See `docs/backend-setup.md` for details.
+
+## 8. Environments
+
+Three environments are prepared:
+
+| Environment | VPC CIDR |
+|---|---|
+| Development | 10.20.0.0/16 |
+| Test | 10.30.0.0/16 |
+| Production | 10.40.0.0/16 |
+
+Each environment has a separate example variables file under `environments/`.
+
+## 9. Terraform Usage
+
+### Initialize Terraform
+
+```powershell
+terraform init
+```
+
+### Format the configuration
 
 ```powershell
 terraform fmt -recursive
-terraform init
-terraform validate
-terraform plan
 ```
 
-## 10. Déploiement
+### Validate the configuration
 
-Le déploiement AWS reste à effectuer après configuration du backend, vérification des paramètres et validation des coûts.
+```powershell
+terraform validate
+```
+
+### Review the deployment plan
+
+For Development:
+
+```powershell
+terraform plan -var-file="environments/dev/terraform.tfvars"
+```
+
+For Test:
+
+```powershell
+terraform plan -var-file="environments/test/terraform.tfvars"
+```
+
+For Production:
+
+```powershell
+terraform plan -var-file="environments/prod/terraform.tfvars"
+```
+
+Before using these commands, create the corresponding `.tfvars` files from the provided `.tfvars.example` files and configure the required sensitive variables securely.
+
+## 10. Deployment and Cleanup
+
+The infrastructure has not yet been deployed to AWS.
+
+Before deployment:
+
+- Configure AWS authentication.
+- Verify the AMI and AWS resource availability.
+- Configure the remote backend.
+- Review the estimated AWS costs.
+- Validate the Terraform plan.
+
+After testing, infrastructure resources should be destroyed when they are no longer needed.
+
+```powershell
+terraform destroy
+```
+
+## 11. Current Limitations
+
+- The remote S3 backend is documented but not activated.
+- AWS infrastructure deployment and live testing remain pending.
+- GitHub Actions does not yet have configured AWS authentication.
+- CI/CD deployment approval and production protection remain to be implemented.
+- The RDS database currently uses the private application subnets.
+
+## 12. Project Status
+
+The modular Terraform configuration has been created and validated locally.
+
+The project includes network, security, load balancing, compute, database, and storage modules, as well as environment examples and a GitHub Actions workflow.
+
+AWS deployment, remote state activation, and end-to-end infrastructure testing are the remaining major tasks.
